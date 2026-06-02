@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HeroUIProvider } from '@heroui/react';
+import { I18nProvider } from '@heroui/react';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './styles/globals.css';
@@ -13,11 +13,11 @@ if (!rootEl) throw new Error('Root element not found');
 
 createRoot(rootEl).render(
   <StrictMode>
-    <HeroUIProvider>
+    <I18nProvider>
       <BrowserRouter basename={basename}>
         <App />
       </BrowserRouter>
-    </HeroUIProvider>
+    </I18nProvider>
   </StrictMode>
 );
 

@@ -1,4 +1,22 @@
-@import "tailwindcss";
+/* HeroUI v3 styles: pulls in Tailwind v4 + the HeroUI default theme + component
+   variants. This replaces the @plugin "@heroui/react/tailwind" { themes: light --default; }
+   block that the original spec called for. The spec's syntax does not exist in
+   any published version of @heroui/react (see: the "./tailwind" subpath was never
+   added to the package's exports field), and the underlying @heroui/theme plugin
+   uses Tailwind v3 addBase/addUtilities/addVariant APIs that v4 rejects at load
+   time ("v is not a function").
+   @heroui/styles 3.1.0 is the v4-native equivalent: a layered CSS architecture
+   that registers all design tokens (--background, --foreground, --primary, etc.)
+   as CSS custom properties plus the component class variants. */
+@import "@heroui/styles";
+
+/* Alias the Tailwind v3 "wrap-break-word" class to the v4 "break-words" utility.
+   @heroui/styles 3.1.0 was built against tailwindcss 4.3.0+; this project is on
+   4.0.0 where only the v4 name exists. Without this alias, the @apply in the
+   HeroUI base stylesheet fails with "Cannot apply unknown utility class". */
+@utility wrap-break-word {
+  overflow-wrap: break-word;
+}
 
 /* Safe-area padding helper used by the bottom NavBar */
 .safe-bottom {
