@@ -52,24 +52,27 @@ registerRoute(
 // React <-> SW messages
 self.addEventListener('message', (event) => {
   if (!event.data || typeof event.data !== 'object') return;
+  const reply = (payload: unknown) => {
+    if (event.ports[0]) event.ports[0].postMessage(payload);
+    else event.source?.postMessage(payload);
+  };
   if (event.data.type === 'replay-queue') {
     void queue.replayRequests();
+    return;
   }
   if (event.data.type === 'queue-size') {
-    void queue.size().then((size) => {
-      event.source?.postMessage({ type: 'queue-size', size });
-    });
+    void queue.size().then((size) => reply({ type: 'queue-size', size }));
+    return;
   }
   if (event.data.type === 'clear-queue') {
-    // workbox-background-sync@7.3.0 doesn't expose a `clear` API on Queue
-    // (the spec's `queue._queueDb.clear(name)` references a method that
-    // doesn't exist on either Queue or its internal QueueDb), so we drain
-    // the queue via the public shiftRequest API instead.
-    void (async () => {
+    // workbox-background-sync@7.3.0 has no public clear-by-name API.
+    // Drain via the public shiftRequest() loop.
+    (async () => {
       while (await queue.shiftRequest()) {
-        /* discard entry */
+        /* discard */
       }
-      event.source?.postMessage({ type: 'queue-cleared' });
+      reply({ type: 'queue-cleared' });
     })();
+    return;
   }
 });
